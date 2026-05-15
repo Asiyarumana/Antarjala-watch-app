@@ -1,0 +1,130 @@
+<div class="recharge-hero">
+  <h2>Recharge &amp; Conservation Guide</h2>
+  <p>Explore proven methods to replenish aquifers, slow runoff, and protect every drop.</p>
+</div>
+
+<div class="card">
+  <div class="recharge-search">
+    <span class="recharge-search__icon" aria-hidden="true">🔍</span>
+    <input
+      type="search"
+      ng-model="searchText"
+      placeholder="Search methods, benefits, or keywords…"
+      aria-label="Search recharge methods"
+    />
+  </div>
+
+  <div class="category-scroll" role="tablist" aria-label="Filter by category">
+    <button
+      type="button"
+      class="category-chip"
+      ng-class="{ 'is-active': activeCategory === cat }"
+      ng-repeat="cat in categories"
+      ng-click="setCategory(cat)"
+    >
+      {{ cat }}
+    </button>
+  </div>
+</div>
+
+<div class="recharge-grid">
+  <article class="recharge-card" ng-repeat="method in methods | filter:filterMethod">
+    <div class="recharge-card__img">
+      <img ng-src="{{ method.image }}" alt="" loading="lazy" width="800" height="450" />
+    </div>
+    <div class="recharge-card__body">
+      <p class="muted recharge-card__cat">{{ method.category }}</p>
+      <h3 class="recharge-card__title">{{ method.title }}</h3>
+      <p class="recharge-card__desc">{{ method.shortDesc }}</p>
+
+      <div class="recharge-card__meta">
+        <span class="recharge-badge recharge-badge--cost">{{ method.cost }}</span>
+        <span class="recharge-badge recharge-badge--diff">{{ method.difficulty }}</span>
+      </div>
+
+      <button type="button" class="btn-read-more" ng-click="openReadMore(method)">
+        <span class="btn-read-more__label">Read More</span>
+        <span class="btn-read-more__shine" aria-hidden="true"></span>
+      </button>
+    </div>
+  </article>
+</div>
+
+<div class="card empty-state" ng-show="(methods | filter:filterMethod).length === 0">
+  <p>No methods match your filters. Try another category or clear the search.</p>
+</div>
+
+<!-- Modal: moved to document.body on open (JS) so it is never clipped; click dimmed area to close -->
+<div
+  class="recharge-modal-overlay"
+  data-recharge-modal-overlay
+  ng-if="readMoreOpen && selectedMethod"
+  ng-cloak
+  role="presentation"
+  ng-click="closeReadMore()"
+>
+  <div
+    class="recharge-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="recharge-modal-title"
+    ng-click="$event.stopPropagation()"
+  >
+    <button type="button" class="recharge-modal__close" ng-click="closeReadMore()" aria-label="Close dialog">✕</button>
+
+    <div class="recharge-modal__scroll">
+      <div class="recharge-modal__hero">
+        <div class="recharge-modal__banner">
+          <img ng-src="{{ selectedMethod.image }}" alt="" width="1200" height="600" />
+          <div class="recharge-modal__banner-fade" aria-hidden="true"></div>
+        </div>
+        <div class="recharge-modal__headline">
+          <p class="recharge-modal__eyebrow">{{ selectedMethod.category }}</p>
+          <h2 id="recharge-modal-title" class="recharge-modal__title">{{ selectedMethod.title }}</h2>
+        </div>
+      </div>
+
+      <div class="recharge-modal__content">
+        <section class="recharge-modal__block">
+          <h3 class="recharge-modal__h">Full description</h3>
+          <p class="recharge-modal__lead">{{ selectedMethod.fullDesc }}</p>
+        </section>
+
+        <section class="recharge-modal__block">
+          <h3 class="recharge-modal__h">Benefits</h3>
+          <ul class="recharge-modal__list">
+            <li ng-repeat="b in selectedMethod.benefits track by $index">{{ b }}</li>
+          </ul>
+        </section>
+
+        <section class="recharge-modal__block">
+          <h3 class="recharge-modal__h">Step-by-step process</h3>
+          <ol class="recharge-modal__steps">
+            <li ng-repeat="step in selectedMethod.steps track by $index">{{ step }}</li>
+          </ol>
+        </section>
+
+        <section class="recharge-modal__block recharge-modal__block--soil">
+          <h3 class="recharge-modal__h">Suitable soil type</h3>
+          <p class="recharge-modal__para">{{ selectedMethod.soilType }}</p>
+        </section>
+
+        <div class="recharge-modal__meta-row">
+          <div class="recharge-modal__meta-tile">
+            <span class="recharge-modal__meta-label">Estimated cost</span>
+            <span class="recharge-modal__meta-value">{{ selectedMethod.cost }}</span>
+          </div>
+          <div class="recharge-modal__meta-tile">
+            <span class="recharge-modal__meta-label">Difficulty level</span>
+            <span class="recharge-modal__meta-value">{{ selectedMethod.difficulty }}</span>
+          </div>
+        </div>
+
+        <section class="recharge-modal__block recharge-modal__section--highlight">
+          <h3 class="recharge-modal__h">Water conservation advantages</h3>
+          <p class="recharge-modal__conservation">{{ selectedMethod.conservationAdvantages }}</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

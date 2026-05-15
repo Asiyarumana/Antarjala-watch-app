@@ -1,0 +1,21 @@
+<div class="card">
+  <h2>Login</h2>
+  <p class="subtitle">Enter your details to start monitoring.</p>
+
+  <form name="loginForm" ng-submit="submitLogin(loginForm)" novalidate>
+    <div class="form-row">
+      <label for="name">Name</label>
+      <input id="name" name="name" type="text" ng-model="user.name" required minlength="2" />
+      <div class="error" ng-if="loginForm.name.$touched && loginForm.name.$invalid">Please enter your name.</div>
+    </div>
+
+    <div class="form-row">
+      <label for="mobile">Mobile Number</label>
+      <input id="mobile" name="mobile" type="tel" ng-model="user.mobile" required ng-pattern="/^[0-9]{10}$/" />
+      <div class="error" ng-if="loginForm.mobile.$touched && loginForm.mobile.$error.required">Mobile number is required.</div>
+      <div class="error" ng-if="loginForm.mobile.$touched && loginForm.mobile.$error.pattern">Enter a valid 10-digit mobile number.</div>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Continue</button>
+  </form>
+</div>

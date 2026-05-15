@@ -1,0 +1,27 @@
+{
+  "sampleEntries": [
+    {
+      "depth": 140,
+      "yield": 245,
+      "soilType": "Sandy",
+      "zone": "Safe Zone"
+    },
+    {
+      "depth": 190,
+      "yield": 160,
+      "soilType": "Loamy",
+      "zone": "Medium Zone"
+    },
+    {
+      "depth": 220,
+      "yield": 82,
+      "soilType": "Clay",
+      "zone": "Critical Zone"
+    }
+  ],
+  "rechargeMethods": [
+    { "title": "Recharge Pit", "soilType": "Sandy" },
+    { "title": "Percolation Tank", "soilType": "Clay" },
+    { "title": "Contour Trenching", "soilType": "Loamy" }
+  ]
+}

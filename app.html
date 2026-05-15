@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="antharJalaWatchApp">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anthar-Jala Watch</title>
+  <script>
+    try {
+      var t = localStorage.getItem("ajw_ui_theme");
+      document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body ng-controller="AppController">
+  <header class="app-topbar" role="banner">
+    <div class="app-topbar__brand">
+      <span class="app-topbar__brand-icon" aria-hidden="true">💧</span>
+      <span class="app-topbar__brand-text">Anthar-Jala Watch</span>
+    </div>
+    <div class="app-topbar__actions">
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+        <span class="icon-moon" aria-hidden="true">🌙</span>
+        <span class="icon-sun" aria-hidden="true">☀️</span>
+      </button>
+      <button type="button" class="btn-logout" id="btn-logout" ng-click="logout()" aria-label="Log out">
+        <svg class="btn-logout__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="btn-logout__label">Logout</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="hero-strip">
+      <div class="hero-content">
+        <h1>Anthar-Jala Watch</h1>
+        <p>Groundwater monitoring and recharge planning for resilient communities.</p>
+      </div>
+      <div class="hero-waterdrop">💧</div>
+    </section>
+
+    <section class="view-wrapper">
+      <div ng-view></div>
+    </section>
+  </main>
+
+  <button class="fab" type="button" ng-click="goTo('/home')" title="Add Borewell Entry">+</button>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a href="#!/home" ng-class="{active: isActive('/home')}"><span>🏠</span><small>Home</small></a>
+    <a href="#!/map" ng-class="{active: isActive('/map')}"><span>🗺️</span><small>Map</small></a>
+    <a href="#!/recharge" ng-class="{active: isActive('/recharge')}"><span>🌱</span><small>Recharge</small></a>
+    <a href="#!/alerts" ng-class="{active: isActive('/alerts')}"><span>⚠️</span><small>Alerts</small></a>
+    <a href="#!/analytics" ng-class="{active: isActive('/analytics')}"><span>📊</span><small>Stats</small></a>
+  </nav>
+
+  <script src="js/theme.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular-route.min.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/map-district-embeds.js"></script>
+  <script src="js/india-locations.js"></script>
+  <script src="js/recharge-data.js"></script>
+  <script src="js/controllers/mainController.js"></script>
+</body>
+</html>

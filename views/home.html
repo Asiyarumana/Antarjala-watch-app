@@ -1,0 +1,311 @@
+<div class="card dash-welcome-card">
+  <div class="dash-welcome">
+    <div>
+      <h2>Welcome back, {{ user.name }}</h2>
+      <p class="subtitle">Monitor groundwater health and log complete well details for your region.</p>
+    </div>
+  </div>
+
+  <div class="stat-pills">
+    <div class="stat-pill">
+      <div class="stat-pill__val">{{ dashStats.total }}</div>
+      <div class="stat-pill__label">Readings</div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-pill__val">{{ dashStats.safe }}</div>
+      <div class="stat-pill__label">Safe</div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-pill__val">{{ dashStats.medium }}</div>
+      <div class="stat-pill__label">Medium</div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-pill__val">{{ dashStats.critical }}</div>
+      <div class="stat-pill__label">Critical</div>
+    </div>
+  </div>
+</div>
+
+<div class="card entry-form-card">
+  <div class="entry-form-card__head">
+    <h3>New borewell entry</h3>
+    <p class="subtitle">Owner, location, well type, water level, depth, yield, and soil — saved to this device.</p>
+  </div>
+
+  <form name="borewellForm" class="entry-form" ng-submit="submitEntry(borewellForm)" novalidate>
+    <div class="form-field">
+      <label class="form-field__label" for="ownerName">
+        <span class="form-field__icon" aria-hidden="true">👤</span>
+        Well owner name
+      </label>
+      <input
+        id="ownerName"
+        name="ownerName"
+        type="text"
+        class="form-field__control"
+        ng-model="entryForm.ownerName"
+        placeholder="Enter well owner name"
+        required
+        minlength="2"
+      />
+      <div class="error" ng-if="borewellForm.ownerName.$touched && borewellForm.ownerName.$invalid">
+        Enter the well owner name (at least 2 characters).
+      </div>
+    </div>
+
+    <div class="form-grid form-grid--2">
+      <div class="form-field form-field--location">
+        <label class="form-field__label" for="entryState">
+          <span class="form-field__icon" aria-hidden="true">📍</span>
+          State / UT
+        </label>
+        <div class="form-location-select">
+          <div class="form-location-select__filter-wrap">
+            <span class="form-field__icon" aria-hidden="true">🔎</span>
+            <input
+              type="search"
+              class="form-location-select__filter"
+              ng-model="stateSearch"
+              placeholder="Search state…"
+              autocomplete="off"
+              aria-label="Filter states"
+            />
+          </div>
+          <select
+          id="entryState"
+          name="state"
+          class="form-field__control form-field__select"
+          ng-model="entryForm.state"
+          ng-change="onStateChange()"
+          required
+          ng-options="s for s in indianStates | filter:stateSearch"
+          >
+            <option value="">Select state or UT</option>
+          </select>
+        </div>
+        <p class="form-field__hint" ng-class="{ 'form-field__hint--error': borewellForm.$submitted && !entryForm.state }">
+          {{ locationHints.state }}
+        </p>
+        <div class="error" ng-if="(borewellForm.state.$touched || borewellForm.$submitted) && !entryForm.state">
+          Please select your state or union territory.
+        </div>
+      </div>
+
+      <div class="form-field form-field--location">
+        <label class="form-field__label" for="entryDistrict">
+          <span class="form-field__icon" aria-hidden="true">📍</span>
+          District
+        </label>
+        <div class="form-location-select" ng-class="{ 'is-loading': districtsLoading }">
+          <div class="form-location-select__filter-wrap">
+            <span class="form-field__icon" aria-hidden="true">🔎</span>
+            <input
+              type="search"
+              class="form-location-select__filter"
+              ng-model="districtSearch"
+              placeholder="Search district…"
+              autocomplete="off"
+              aria-label="Filter districts"
+              ng-disabled="!entryForm.state || districtsLoading"
+            />
+          </div>
+          <select
+            id="entryDistrict"
+            name="district"
+            class="form-field__control form-field__select"
+            ng-model="entryForm.district"
+            ng-disabled="!entryForm.state || districtsLoading"
+            required
+            ng-options="d for d in districts | filter:districtSearch"
+          >
+            <option value="">{{ districtsLoading ? 'Loading districts…' : 'Select district' }}</option>
+          </select>
+        </div>
+        <p class="form-field__hint" ng-class="{ 'form-field__hint--error': borewellForm.$submitted && entryForm.state && !entryForm.district }">
+          {{ locationHints.district }}
+        </p>
+        <div class="error" ng-if="(borewellForm.district.$touched || borewellForm.$submitted) && entryForm.state && !entryForm.district">
+          Please select a district.
+        </div>
+      </div>
+    </div>
+
+    <div class="form-grid form-grid--2">
+      <div class="form-field">
+        <label class="form-field__label" for="wellType">
+          <span class="form-field__icon" aria-hidden="true">🕳️</span>
+          Type of well
+        </label>
+        <select
+          id="wellType"
+          name="wellType"
+          class="form-field__control form-field__select"
+          ng-model="entryForm.wellType"
+          required
+          ng-options="w for w in wellTypes"
+        ></select>
+      </div>
+
+      <div class="form-field">
+        <label class="form-field__label" for="waterInWell">
+          <span class="form-field__icon" aria-hidden="true">💧</span>
+          Is there water in the well?
+        </label>
+        <select
+          id="waterInWell"
+          name="waterInWell"
+          class="form-field__control form-field__select"
+          ng-model="entryForm.waterInWell"
+          required
+          ng-options="w for w in waterAvailabilityOptions"
+        ></select>
+      </div>
+    </div>
+
+    <div class="form-grid form-grid--3">
+      <div class="form-field">
+        <label class="form-field__label" for="depth">
+          <span class="form-field__icon" aria-hidden="true">📏</span>
+          Depth (ft)
+        </label>
+        <input
+          id="depth"
+          name="depth"
+          type="number"
+          class="form-field__control"
+          ng-model="entryForm.depth"
+          min="1"
+          required
+        />
+        <div class="error" ng-if="borewellForm.depth.$touched && borewellForm.depth.$invalid">Depth is required.</div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-field__label" for="yield">
+          <span class="form-field__icon" aria-hidden="true">⚡</span>
+          Yield (lph)
+        </label>
+        <input
+          id="yield"
+          name="yield"
+          type="number"
+          class="form-field__control"
+          ng-model="entryForm.yield"
+          min="1"
+          required
+        />
+        <div class="error" ng-if="borewellForm.yield.$touched && borewellForm.yield.$invalid">Yield is required.</div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-field__label" for="soilType">
+          <span class="form-field__icon" aria-hidden="true">🌱</span>
+          Soil type
+        </label>
+        <select
+          id="soilType"
+          name="soilType"
+          class="form-field__control form-field__select"
+          ng-model="entryForm.soilType"
+          ng-options="soil for soil in soilTypes"
+        ></select>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-submit-entry" type="submit" ng-disabled="borewellForm.$invalid || districtsLoading">
+      Submit entry
+    </button>
+  </form>
+</div>
+
+<div class="card entry-result-card" ng-if="lastSubmittedEntry">
+  <div class="entry-result-card__head">
+    <h3>Latest submission</h3>
+    <span class="entry-result-badge" ng-class="lastSubmittedEntry.status.className">{{ lastSubmittedEntry.status.zone }}</span>
+  </div>
+
+  <div class="entry-result-grid">
+    <div class="entry-result-item">
+      <span class="entry-result-item__label">Owner</span>
+      <strong>{{ lastSubmittedEntry.ownerName }}</strong>
+    </div>
+    <div class="entry-result-item">
+      <span class="entry-result-item__label">State</span>
+      <strong>{{ lastSubmittedEntry.state }}</strong>
+    </div>
+    <div class="entry-result-item">
+      <span class="entry-result-item__label">District</span>
+      <strong>{{ lastSubmittedEntry.district }}</strong>
+    </div>
+    <div class="entry-result-item">
+      <span class="entry-result-item__label">Well type</span>
+      <strong>{{ lastSubmittedEntry.wellType }}</strong>
+    </div>
+    <div class="entry-result-item">
+      <span class="entry-result-item__label">Water in well</span>
+      <strong>{{ lastSubmittedEntry.waterInWell }}</strong>
+    </div>
+    <div class="entry-result-item">
+      <span class="entry-result-item__label">Depth</span>
+      <strong>{{ lastSubmittedEntry.depth }} ft</strong>
+    </div>
+    <div class="entry-result-item">
+      <span class="entry-result-item__label">Yield</span>
+      <strong>{{ lastSubmittedEntry.yield }} lph</strong>
+    </div>
+    <div class="entry-result-item">
+      <span class="entry-result-item__label">Soil type</span>
+      <strong>{{ lastSubmittedEntry.soilType }}</strong>
+    </div>
+  </div>
+
+  <div class="status-box entry-result-status" ng-class="lastSubmittedEntry.status.className">
+    <strong>Water zone status — {{ lastSubmittedEntry.status.zone }}</strong>
+    <p>{{ lastSubmittedEntry.status.message }}</p>
+  </div>
+</div>
+
+<div class="card" ng-if="latestStatus && !lastSubmittedEntry">
+  <h3>Latest water status</h3>
+  <div class="status-box" ng-class="latestStatus.className">
+    <strong>{{ latestStatus.zone }}</strong>
+    <p>{{ latestStatus.message }}</p>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Quick actions</h3>
+  <p class="subtitle">Jump to maps, guides, and insights.</p>
+  <div class="dashboard-grid">
+    <div class="mini-card" ng-click="quickNavigate('/map')"><span>🗺️</span>Map</div>
+    <div class="mini-card" ng-click="quickNavigate('/recharge')"><span>🌱</span>Recharge</div>
+    <div class="mini-card" ng-click="quickNavigate('/alerts')"><span>⚠️</span>Alerts</div>
+    <div class="mini-card" ng-click="quickNavigate('/analytics')"><span>📊</span>Stats</div>
+  </div>
+</div>
+
+<div class="card" ng-if="recentEntries.length">
+  <h3>Recent activity</h3>
+  <p class="subtitle">Latest submissions from this device.</p>
+  <div class="activity-list">
+    <div class="activity-item" ng-repeat="entry in recentEntries">
+      <div
+        class="activity-item__dot"
+        ng-style="{
+          'background': entry.status.zone === 'Safe Zone' ? '#22c55e' : (entry.status.zone === 'Medium Zone' ? '#eab308' : '#ef4444')
+        }"
+      ></div>
+      <div>
+        <div>
+          <strong>{{ entry.ownerName || 'Well' }}</strong> · {{ entry.district || entry.state }} ·
+          <span ng-class="entry.status.className">{{ entry.status.zone }}</span>
+        </div>
+        <div class="activity-item__meta">
+          {{ entry.wellType }} · {{ entry.waterInWell }} · {{ entry.depth }} ft · {{ entry.yield }} lph ·
+          {{ entry.soilType }}
+        </div>
+        <div class="activity-item__meta">{{ entry.createdAt | date:'medium' }}</div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,219 @@
+<section class="map-page map-page--dynamic" aria-label="Groundwater monitoring map">
+  <header class="map-page__header card">
+    <div class="map-page__header-text">
+      <h2>Groundwater monitoring map</h2>
+      <p class="subtitle">
+        Search Karnataka regions — one live map updates instantly (Hassan, Bengaluru, Mysuru, Mangaluru).
+      </p>
+    </div>
+    <div class="map-page__meta">
+      <span class="map-page__meta-pill">📡 {{ mapStats.total }} readings</span>
+      <span class="map-page__meta-pill map-page__meta-pill--muted">Live Google Maps</span>
+    </div>
+  </header>
+
+  <div class="map-shell map-shell--premium map-shell--dynamic">
+    <div class="map-dynamic-search card">
+      <div class="map-ui-search map-ui-search--dynamic">
+        <span class="map-ui-search__icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          class="map-ui-search__input"
+          ng-model="mapSearchQuery"
+          ng-model-options="{ debounce: 400 }"
+          ng-change="onMapSearchChange()"
+          ng-keydown="onMapSearchKeydown($event)"
+          placeholder="Search Hassan, Bengaluru, Mysuru, Mangaluru, Karnataka…"
+          aria-label="Search map location"
+          list="map-location-suggestions"
+          autocomplete="off"
+        />
+        <datalist id="map-location-suggestions">
+          <option ng-repeat="opt in mapLocationOptions" value="{{ opt.label }}"></option>
+        </datalist>
+        <button
+          type="button"
+          class="map-ui-search__clear"
+          ng-click="resetMapSearch()"
+          ng-show="(mapSearchQuery || '').trim().length"
+          aria-label="Clear search and show Karnataka"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="map-search-chips" role="group" aria-label="Quick map locations">
+        <button
+          type="button"
+          class="map-search-chip"
+          ng-repeat="opt in mapLocationOptions"
+          ng-class="{ 'map-search-chip--active': currentRegionKey === opt.key }"
+          ng-click="selectMapLocation(opt.key)"
+        >
+          {{ opt.label }}
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="map-stage map-stage--hero map-stage--embed map-stage--dynamic"
+      ng-class="{
+        'map-stage--loaded': mapLoaded,
+        'map-stage--switching': mapLoading
+      }"
+    >
+      <div class="map-dynamic-loader" ng-show="mapLoading" aria-live="polite" aria-busy="true">
+        <span class="map-dynamic-loader__ring"></span>
+        <span class="map-dynamic-loader__text">Loading {{ currentRegionLabel }}…</span>
+      </div>
+
+      <div class="map-stage__basemap">
+        <iframe
+          class="map-stage__embed"
+          ng-src="{{ mapEmbedUrl }}"
+          ng-attr-title="Google Maps — {{ currentRegionLabel }}"
+          width="100%"
+          height="100%"
+          style="border:0;"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          iframe-onload="onMapIframeLoad()"
+        ></iframe>
+      </div>
+
+      <div class="map-stage__overlay-stack">
+        <div class="map-stage__heatmap" aria-hidden="true"></div>
+        <div class="map-stage__veil" aria-hidden="true"></div>
+        <div class="map-stage__edge-vignette" aria-hidden="true"></div>
+
+        <div
+          class="map-region-badge"
+          role="status"
+          ng-class="{ 'map-region-badge--active': mapLoaded && !mapLoading }"
+        >
+          <span class="map-region-badge__pin" aria-hidden="true">
+            <span class="map-region-badge__pin-ring"></span>
+            <span class="map-region-badge__pin-icon">📍</span>
+          </span>
+          <div class="map-region-badge__text">
+            <span class="map-region-badge__label">Current Region</span>
+            <strong class="map-region-badge__value">{{ currentRegionLabel }}</strong>
+          </div>
+        </div>
+
+        <div class="map-live-badge map-live-badge--status" role="status">
+          <span class="map-live-badge__dot" aria-hidden="true"></span>
+          Live Groundwater Status
+        </div>
+
+        <div class="map-pulse-marker map-pulse-marker--active" aria-hidden="true">
+          <span class="map-pulse-marker__ring"></span>
+          <span class="map-pulse-marker__core">📍</span>
+        </div>
+
+        <div
+          class="map-water-badge map-water-badge--float"
+          ng-class="mapWaterLevel.className"
+          role="status"
+        >
+          <span class="map-water-badge__icon" aria-hidden="true">💧</span>
+          <div class="map-water-badge__body">
+            <span class="map-water-badge__label">{{ mapWaterLevel.label }}</span>
+            <strong class="map-water-badge__value">{{ mapWaterLevel.value }}</strong>
+            <span class="map-water-badge__detail">{{ mapWaterLevel.detail }}</span>
+          </div>
+          <span class="map-water-badge__pulse" aria-hidden="true"></span>
+        </div>
+
+        <div class="map-float-stats">
+          <span class="map-stat-chip">📍 {{ mapStats.total }} readings</span>
+          <span class="map-stat-chip map-stat-chip--safe">🟢 {{ mapStats.safe }}</span>
+          <span class="map-stat-chip map-stat-chip--med">🟡 {{ mapStats.medium }}</span>
+          <span class="map-stat-chip map-stat-chip--crit">🔴 {{ mapStats.critical }}</span>
+        </div>
+
+        <a
+          class="map-open-map-btn"
+          ng-href="{{ mapOpenUrl }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open full map ↗
+        </a>
+
+        <div class="map-float-zones" role="list" aria-label="Zone status overlays">
+          <article class="map-zone-card map-zone-card--safe" role="listitem">
+            <span class="map-zone-card__icon" aria-hidden="true">🟢</span>
+            <div class="map-zone-card__text">
+              <strong>Safe Zone</strong>
+              <span>Stable yield · maintain recharge</span>
+            </div>
+            <span class="map-zone-card__glow" aria-hidden="true"></span>
+          </article>
+          <article class="map-zone-card map-zone-card--medium" role="listitem">
+            <span class="map-zone-card__icon" aria-hidden="true">🟡</span>
+            <div class="map-zone-card__text">
+              <strong>Medium Zone</strong>
+              <span>Monitor use · plan recharge</span>
+            </div>
+            <span class="map-zone-card__glow" aria-hidden="true"></span>
+          </article>
+          <article class="map-zone-card map-zone-card--critical" role="listitem">
+            <span class="map-zone-card__icon" aria-hidden="true">🔴</span>
+            <div class="map-zone-card__text">
+              <strong>Critical Zone</strong>
+              <span>Urgent conservation required</span>
+            </div>
+            <span class="map-zone-card__glow" aria-hidden="true"></span>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="map-legend-card map-legend-card--mini">
+    <div class="map-legend-card__head">
+      <h4 class="map-legend-card__title">How to use</h4>
+      <span class="map-legend-card__badge">Single map</span>
+    </div>
+    <p class="map-legend-card__note">
+      Type a district or “Karnataka” in the search bar, or tap a quick chip. The same map reloads that region — use
+      Google’s controls to zoom, drag, and change view.
+    </p>
+    <div class="map-legend map-legend--panel map-legend--grid">
+      <div class="map-legend__item">
+        <span class="map-legend__swatch map-legend__swatch--safe"></span>
+        <span><strong>Safe</strong> — adequate aquifer levels</span>
+      </div>
+      <div class="map-legend__item">
+        <span class="map-legend__swatch map-legend__swatch--medium"></span>
+        <span><strong>Medium</strong> — rising extraction stress</span>
+      </div>
+      <div class="map-legend__item">
+        <span class="map-legend__swatch map-legend__swatch--critical"></span>
+        <span><strong>Critical</strong> — immediate action</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card map-summary-card" ng-if="latestEntry">
+    <h3>Latest borewell reading</h3>
+    <div class="status-box" ng-class="latestEntry.status.className">
+      <strong>{{ latestEntry.status.zone }}</strong>
+      <p>Depth {{ latestEntry.depth }} ft · Yield {{ latestEntry.yield }} · {{ latestEntry.soilType }}</p>
+    </div>
+  </div>
+
+  <div class="card map-summary-card map-summary-card--empty" ng-if="!latestEntry">
+    <h3>No readings yet</h3>
+    <p class="muted">Add a borewell entry on Home to update the groundwater status card.</p>
+  </div>
+
+  <div class="card">
+    <h3>Zone indicators</h3>
+    <div class="chip-row">
+      <div class="chip {{ zone.className }}" ng-repeat="zone in zones">{{ zone.name }} — {{ zone.hint }}</div>
+    </div>
+  </div>
+</section>

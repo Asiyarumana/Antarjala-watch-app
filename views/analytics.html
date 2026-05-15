@@ -1,0 +1,31 @@
+<div class="card">
+  <h2>Analytics</h2>
+  <p class="subtitle">Groundwater intelligence snapshot across your logged borewells.</p>
+
+  <div class="analytics-grid">
+    <div class="stat-card">
+      <p>Total borewells</p>
+      <h3>{{ analytics.totalBorewells }}</h3>
+      <span class="stat-card__icon" aria-hidden="true">🛰️</span>
+    </div>
+    <div class="stat-card">
+      <p>Safe zones</p>
+      <h3>{{ analytics.safeZones }}</h3>
+      <span class="stat-card__icon" aria-hidden="true">✅</span>
+    </div>
+    <div class="stat-card">
+      <p>Critical zones</p>
+      <h3>{{ analytics.criticalZones }}</h3>
+      <span class="stat-card__icon" aria-hidden="true">⚠️</span>
+    </div>
+    <div class="stat-card">
+      <p>Recharge methods used</p>
+      <h3>{{ analytics.rechargeMethodsUsed }}</h3>
+      <span class="stat-card__icon" aria-hidden="true">🌱</span>
+    </div>
+  </div>
+
+  <p class="muted" style="margin-top: 18px; font-size: 0.85rem">
+    “Recharge methods used” increases when you open <strong>Read More</strong> on the Recharge guide.
+  </p>
+</div>

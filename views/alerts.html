@@ -1,0 +1,20 @@
+<div class="card alerts-intro">
+  <h2>Alerts</h2>
+  <p class="subtitle">Timeline of auto-generated warnings from your borewell submissions.</p>
+</div>
+
+<div class="alerts-panel" ng-if="alerts.length">
+  <div class="timeline">
+    <div class="timeline-item {{ alert.className }}" ng-repeat="alert in alerts">
+      <div class="timeline-item__icon" aria-hidden="true">{{ alert.icon }}</div>
+      <div class="timeline-item__card">
+        <p class="timeline-item__text">{{ alert.text }}</p>
+        <p class="timeline-item__time">{{ alert.time }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card empty-state" ng-if="!alerts.length">
+  <p>No alerts yet. Submit a reading from Home to populate this timeline.</p>
+</div>
